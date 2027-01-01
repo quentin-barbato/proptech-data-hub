@@ -1,0 +1,3 @@
+name = "data_governance"
+description = "Document identity, quality and attribute rules"
+developer_instructions = "Follow AGENTS.md. Edit assigned documentation only. Give a synthetic example and counterexample for each proposed rule. Flag unresolved business decisions."
