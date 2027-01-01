@@ -1,2 +1,403 @@
-# proptech-data-hub
-A reference implementation of a PropTech Data Hub featuring master data management, incremental synchronization, golden records, data governance, and resilient migration across legacy systems.
+# PropTech Data Hub
+
+**Operational Data Architecture · Master Data Management · Data Governance**
+
+An independent proof of concept exploring how heterogeneous legacy real estate systems can converge toward a unified, reliable, and governed operational Data Hub.
+
+> **Project status:** Under development — Proof of Concept.
+
+## Disclaimer
+
+This project is an independent proof of concept. All datasets, business rules, and legacy systems are entirely fictional.
+
+It does not represent the internal architecture of any existing company or commercial product.
+
+## 1. Business Context
+
+Real estate organizations often operate multiple historical applications with heterogeneous data models, independent identifiers, inconsistent business rules, and fragmented customer information.
+
+As these applications converge toward a common platform, several challenges arise:
+
+- Duplicate and inconsistent business entities.
+- Fragmented sources of truth.
+- Conflicting information across applications.
+- Limited data quality and traceability.
+- Complex migrations without business disruption.
+- Synchronization between legacy and modern systems.
+
+This project explores a pragmatic approach to addressing these challenges through a centralized operational Data Hub.
+
+## 2. Project Objectives
+
+The project aims to demonstrate:
+
+- Reliable incremental data synchronization.
+- Master Data Management (MDM).
+- Entity resolution and deterministic matching.
+- Golden record construction.
+- Attribute-level source authority.
+- Configurable survivorship rules.
+- Data quality and attribute-level lineage.
+- Resilient migration and reconciliation.
+- Responsible AI-assisted software engineering.
+
+The primary business entity is the **property owner**, shared across two fictional legacy applications.
+
+## 3. Target Architecture
+
+```mermaid
+flowchart TD
+    A[Legacy Rental System] --> C[Source Adapters]
+    B[Legacy Transaction System] --> C
+    C --> D[Incremental Synchronization]
+    D --> E[Standardization and Data Quality]
+    E --> F[Matching and Entity Resolution]
+    E --> Q[Data Quarantine]
+    F --> G[Survivorship Engine]
+    F --> R[Conflict Review]
+    G --> H[Golden Records]
+    G --> I[Attribute Lineage]
+    H --> J[Migration Pipeline]
+    J --> K[Target Application]
+    J --> L[Reconciliation Report]
+    H --> M[Streamlit Demo]
+    I --> M
+    L --> M
+    R --> M
+    Q --> M
+```
+
+### Architectural Principles
+
+- Simplicity before unnecessary complexity.
+- Explicit and deterministic business rules.
+- Clear separation of responsibilities.
+- Idempotent and recoverable data processing.
+- Traceability of data transformations.
+- Human oversight of ambiguous decisions.
+- Reproducibility and automated testing.
+
+The MVP uses a single PostgreSQL instance with three logically separated schemas:
+
+| Schema | Responsibility |
+|---|---|
+| `legacy_rental` | Fictional rental management system |
+| `legacy_transaction` | Fictional real estate transaction system |
+| `hub` | Centralized data management and migration |
+
+This architecture reduces infrastructure complexity while preserving logical system boundaries.
+
+## 4. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Data processing and business logic |
+| SQL | Data transformation and reconciliation |
+| PostgreSQL | Operational data storage |
+| Docker Compose | Reproducible local environment |
+| Pytest | Automated testing |
+| Streamlit | Interactive demonstration |
+| GitHub Actions | Continuous integration |
+| Git & GitHub | Version control and collaboration |
+| OpenAI Codex | AI-assisted development |
+
+The technology choices prioritize maintainability, reproducibility, and minimal infrastructure overhead.
+
+## 5. Core Capabilities
+
+### Incremental Synchronization
+
+The synchronization pipeline is designed to support:
+
+- Initial data loading.
+- Incremental extraction.
+- Watermark and checkpoint management.
+- Transactional upserts.
+- Idempotent processing.
+- Recovery after interruption.
+- Processing logs.
+- Invalid data quarantine.
+
+Checkpoints must only advance after successful transaction commits.
+
+### Master Data Management
+
+The MDM layer consolidates property owner records across source systems through:
+
+- Data standardization.
+- Deterministic matching.
+- Source identifier cross-referencing.
+- Golden record construction.
+- Conflict identification.
+- Configurable survivorship rules.
+- Attribute-level data lineage.
+
+Ambiguous matches must not be automatically merged.
+
+### Attribute-Level Authority
+
+Different source systems may be authoritative for different attributes.
+
+| Attribute | Preferred authority |
+|---|---|
+| Billing address | Rental management system |
+| Commercial preferences | Transaction system |
+| Email address | Most recent verified value |
+| Phone number | Most recent verified value |
+
+These illustrative rules are intended to be configurable and independently testable.
+
+Missing or invalid values must not silently overwrite valid information.
+
+### Data Governance and Quality
+
+The Data Hub is designed to preserve:
+
+- Source system identifiers.
+- Attribute provenance.
+- Available source timestamps.
+- Applied business rules.
+- Selection rationale.
+- Data quality issues.
+- Unresolved conflicts.
+
+The objective is to make consolidated data both reliable and explainable.
+
+### Migration and Reconciliation
+
+The migration pipeline aims to demonstrate:
+
+- Historical data migration.
+- Controlled processing interruption.
+- Recovery without duplicate records.
+- Incremental changes during migration.
+- Referential integrity checks.
+- Source-to-target reconciliation.
+- Anomaly identification.
+
+## 6. Illustrative Golden Record
+
+Two fictional applications may contain different information about the same property owner.
+
+| Attribute | Rental system | Transaction system | Golden record |
+|---|---|---|---|
+| Source ID | R-1042 | T-2087 | HUB-0001 |
+| Name | Alex Martin | ALEX MARTIN | Alex Martin |
+| Email | alex@example.com | alex@example.com | alex@example.com |
+| Billing city | Paris | Lyon | Paris |
+| Commercial preference | Unknown | Email | Email |
+
+Each selected attribute should retain its provenance and the business rule used to resolve the conflict.
+
+This example illustrates the intended behavior rather than an executed pipeline result.
+
+## 7. Getting Started
+
+### Prerequisites
+
+- Git
+- Docker
+- Docker Compose
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/quentin-barbato/proptech-data-hub.git
+cd proptech-data-hub
+```
+
+### Local Environment
+
+The target setup will provide a reproducible local environment using Docker Compose.
+
+The planned workflow is:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Setup commands and service endpoints will be validated and updated as implementation progresses.
+
+No external paid service should be required to run the core demonstration.
+
+## 8. Demonstration Scenario
+
+The interactive demonstration is intended to cover the following five-minute workflow:
+
+1. Explore two heterogeneous legacy systems.
+2. Identify duplicate and conflicting property owner records.
+3. Trigger incremental synchronization.
+4. Inspect consolidated golden records.
+5. Understand attribute-level survivorship decisions.
+6. Review data quality issues and ambiguous matches.
+7. Simulate an interrupted migration.
+8. Resume processing and inspect reconciliation results.
+
+The demonstration prioritizes business understanding over visual complexity.
+
+## 9. Planned Repository Structure
+
+```text
+proptech-data-hub/
+├── README.md
+├── AGENTS.md
+├── docker-compose.yml
+├── pyproject.toml
+├── Makefile
+├── .env.example
+├── .gitignore
+├── src/
+│   ├── ingestion/
+│   ├── mdm/
+│   ├── migration/
+│   └── quality/
+├── config/
+│   └── survivorship.yml
+├── sql/
+├── data/
+├── demo/
+├── tests/
+├── docs/
+│   ├── architecture.md
+│   ├── data-model.md
+│   ├── decisions/
+│   └── production-roadmap.md
+└── .github/
+    ├── workflows/
+    │   └── ci.yml
+    └── pull_request_template.md
+```
+
+The structure may evolve based on implementation needs.
+
+## 10. Testing and Continuous Integration
+
+Automated tests will focus on critical business and technical guarantees:
+
+- Data normalization.
+- Deterministic entity matching.
+- Golden record uniqueness.
+- Attribute-level authority.
+- Survivorship rules.
+- Ambiguous conflict handling.
+- Referential integrity.
+- Synchronization idempotency.
+- Recovery after interruption.
+- Migration reconciliation.
+- Invalid data rejection.
+
+GitHub Actions will execute automated tests on pull requests.
+
+Test results must reflect actual execution rather than assumed correctness.
+
+## 11. AI-Assisted Engineering
+
+This project is an individual engineering initiative developed with AI assistance and human architectural oversight.
+
+AI-assisted development is organized around three complementary roles:
+
+| Role | Responsibility |
+|---|---|
+| Data Engineer | Data models, pipelines, and implementation |
+| Data Quality Engineer | Tests, integrity controls, and business rule validation |
+| Code Reviewer | Maintainability, security, and architectural consistency |
+
+The `AGENTS.md` file will define engineering standards, architectural constraints, security requirements, and acceptance criteria.
+
+### Human Accountability
+
+AI agents may propose, implement, test, and review changes.
+
+However:
+
+- Architecture decisions remain human-owned.
+- AI-generated code must be reviewed.
+- Test results must be verified.
+- Agents must not approve their own changes on behalf of a human.
+- Pull requests require explicit human validation before merging.
+
+AI accelerates engineering execution without replacing engineering accountability.
+
+## 12. Engineering Workflow
+
+The development workflow is designed around:
+
+- A stable `main` branch.
+- Short-lived feature branches.
+- Atomic and descriptive commits.
+- Documented pull requests.
+- Explicit acceptance criteria.
+- Automated continuous integration.
+- Human review before merging.
+- Architecture Decision Records (ADRs).
+
+Technical decisions should be documented together with their rationale, alternatives, and trade-offs.
+
+## 13. Implementation Roadmap
+
+- [ ] Project foundation and local environment
+- [ ] Synthetic legacy datasets
+- [ ] Incremental synchronization
+- [ ] Data standardization and quality controls
+- [ ] Entity matching and cross-referencing
+- [ ] Golden records and survivorship
+- [ ] Attribute-level lineage
+- [ ] Resilient migration and reconciliation
+- [ ] Interactive Streamlit demonstration
+- [ ] Automated tests and continuous integration
+- [ ] Architecture documentation
+- [ ] Production evolution roadmap
+
+## 14. Scope and Limitations
+
+This project is intentionally scoped as a lightweight proof of concept.
+
+It does not aim to provide:
+
+- A production-ready MDM platform.
+- A distributed microservices architecture.
+- Transactional Change Data Capture (CDC).
+- Enterprise-scale identity resolution.
+- Production-grade high availability.
+- Comprehensive security and compliance controls.
+- Guaranteed zero-downtime migration.
+
+The simulated incremental synchronization mechanism has limitations regarding concurrent updates, late-arriving changes, and source deletions.
+
+Technologies such as Kafka, Airflow, Kubernetes, and dbt are deliberately excluded from the MVP to avoid unnecessary complexity.
+
+## 15. Path to Production
+
+A production implementation would require further evaluation of:
+
+- Independent source databases and service boundaries.
+- Transactional Change Data Capture.
+- Event-driven synchronization.
+- Scalability and performance requirements.
+- Security and access management.
+- Observability and operational alerting.
+- Data privacy and regulatory compliance.
+- Data stewardship and conflict resolution workflows.
+- Migration cutover and rollback strategies.
+- Service-level objectives and disaster recovery.
+
+These capabilities should be introduced based on demonstrated business and operational requirements.
+
+## 16. Security and Data Privacy
+
+- All datasets are synthetic.
+- No real personal information is used.
+- No credentials or secrets should be committed.
+- Environment-specific configuration must remain outside version control.
+- Public demonstrations must prevent persistent unauthorized modifications.
+
+## 17. License
+
+This project is intended to be released under the MIT License.
+
+---
+
+**Design philosophy**
+
+Build the simplest architecture that reliably solves the business problem, make decisions explicit, and introduce complexity only when justified by measurable requirements.
