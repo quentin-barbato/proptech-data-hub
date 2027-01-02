@@ -317,7 +317,12 @@ The interactive demonstration is intended to cover the following five-minute wor
 
 The demonstration prioritizes business understanding over visual complexity.
 
-## 9. Planned Repository Structure
+## 9. Repository Structure
+
+### Current implementation
+
+The main files below support local setup, [synthetic data loading](docs/architecture.md#synthetic-data-loading)
+and PostgreSQL integration tests.
 
 ```text
 proptech-data-hub/
@@ -325,21 +330,15 @@ proptech-data-hub/
 ├── AGENTS.md
 ├── docker-compose.yml
 ├── pyproject.toml
-├── Makefile
+├── uv.lock
 ├── .env.example
 ├── .gitignore
 ├── src/proptech_data_hub/
 │   ├── config.py
 │   ├── seed.py
-│   ├── seeding/
-│   │   ├── generator.py
-│   │   └── loader.py
-│   ├── ingestion/
-│   ├── mdm/
-│   ├── migration/
-│   └── quality/
-├── config/
-│   └── survivorship.yml
+│   └── seeding/
+│       ├── generator.py
+│       └── loader.py
 ├── sql/
 │   ├── 001_schemas.sql
 │   └── 002_legacy_tables.sql
@@ -348,19 +347,30 @@ proptech-data-hub/
 │   └── transaction_owners.csv
 ├── demo/
 ├── tests/
+│   ├── test_config.py
+│   ├── test_postgres.py
+│   ├── test_seed.py
 │   └── fixtures/owner_reference.csv
 ├── docs/
 │   ├── architecture.md
-│   ├── data-model.md
-│   ├── decisions/
-│   └── production-roadmap.md
+│   ├── synthetic-datasets.md
+│   └── decisions/
 └── .github/
-    ├── workflows/
-    │   └── ci.yml
     └── pull_request_template.md
 ```
 
-The structure may evolve based on implementation needs.
+### Planned additions
+
+These paths are proposals for later milestones.
+
+| Purpose | Proposed paths |
+|---|---|
+| Ingestion and data quality | `src/proptech_data_hub/ingestion/`, `src/proptech_data_hub/quality/` |
+| Owner consolidation and attribute selection | `src/proptech_data_hub/mdm/`, `config/survivorship.yml` |
+| Migration and reconciliation | `src/proptech_data_hub/migration/` |
+| Interactive demonstration | `demo/` |
+| Automation | `Makefile`, `.github/workflows/ci.yml` |
+| Design documentation | `docs/data-model.md`, `docs/production-roadmap.md` |
 
 ## 10. Testing and Continuous Integration
 

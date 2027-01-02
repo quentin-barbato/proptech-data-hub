@@ -1,6 +1,36 @@
 # Coexistence architecture
 
-[Decision 001](decisions/001-coexistence.md) defines the migration boundary. This is the intended design. No pipeline has been implemented yet.
+## Synthetic data loading
+
+The implemented `seed` command populates the two legacy applications.
+PostgreSQL must already contain the schemas from [001_schemas.sql](../sql/001_schemas.sql).
+
+```mermaid
+flowchart TD
+    CLI["seed.py"] --> L["loader.py"]
+    R["rental_owners.csv · 25 rows"] --> L
+    T["transaction_owners.csv · 25 rows"] --> L
+    L --> V["Check CSV headers and row widths"]
+    V -->|Default| D
+    V -->|"--large"| G["generator.py · Add 4,975 rows per source"]
+    G --> D
+    subgraph TX["One PostgreSQL transaction"]
+        D["002_legacy_tables.sql · Create missing tables"] --> A["Insert missing keys into legacy_rental.owners"]
+        A --> B["Insert missing keys into legacy_transaction.owners"]
+        B --> C["Commit"]
+    end
+```
+
+The [loader](../src/proptech_data_hub/seeding/loader.py) checks both CSVs
+before generating any extra rows. A database error rolls back table creation
+and inserts together. Replaying the command preserves existing keys and edits.
+Neither mode writes to `hub` or `target`. The [test reference](../tests/fixtures/owner_reference.csv)
+is used only to verify the [demo scenarios](synthetic-datasets.md).
+
+## Planned consolidation and migration
+
+[Decision 001](decisions/001-coexistence.md) defines the migration boundary.
+The following diagram shows the planned flow after the legacy tables are populated.
 
 ```mermaid
 flowchart LR
