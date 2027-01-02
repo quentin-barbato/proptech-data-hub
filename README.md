@@ -77,13 +77,14 @@ flowchart TD
 - Human oversight of ambiguous decisions.
 - Reproducibility and automated testing.
 
-The MVP uses a single PostgreSQL instance with three logically separated schemas:
+The [coexistence architecture](docs/architecture.md) keeps business writes in the legacy applications. The MVP uses one PostgreSQL instance with four schemas:
 
 | Schema | Responsibility |
 |---|---|
 | `legacy_rental` | Fictional rental management system |
 | `legacy_transaction` | Fictional real estate transaction system |
 | `hub` | Centralized data management and migration |
+| `target` | Read-only business view populated by the migration pipeline |
 
 This architecture reduces infrastructure complexity while preserving logical system boundaries.
 
@@ -295,15 +296,17 @@ Test results must reflect actual execution rather than assumed correctness.
 
 This project is an individual engineering initiative developed with AI assistance and human architectural oversight.
 
-AI-assisted development is organized around three complementary roles:
+AI-assisted development uses five [specialist profiles](.codex/agents):
 
 | Role | Responsibility |
 |---|---|
+| Data Architect | Architecture options and trade-offs |
+| Data Governance Specialist | Business rules, ownership and provenance |
 | Data Engineer | Data models, pipelines, and implementation |
 | Data Quality Engineer | Tests, integrity controls, and business rule validation |
 | Code Reviewer | Maintainability, security, and architectural consistency |
 
-The `AGENTS.md` file will define engineering standards, architectural constraints, security requirements, and acceptance criteria.
+The [engineering guidelines](AGENTS.md) define shared responsibilities and verification expectations.
 
 ### Human Accountability
 
