@@ -197,8 +197,9 @@ This example illustrates the intended behavior rather than an executed pipeline 
 ### Prerequisites
 
 - Git
-- Docker
-- Docker Compose
+- Docker with Compose v2
+- uv and Python 3.11 or later
+- A free local TCP port (5432 by default)
 
 ### Clone the Repository
 
@@ -209,18 +210,48 @@ cd proptech-data-hub
 
 ### Local Environment
 
-The target setup will provide a reproducible local environment using Docker Compose.
-
-The planned workflow is:
+Copy the example once (`Copy-Item .env.example .env` in PowerShell).
 
 ```bash
 cp .env.example .env
-docker compose up --build
 ```
 
-Setup commands and service endpoints will be validated and updated as implementation progresses.
+Set `POSTGRES_PASSWORD` in `.env` to a unique local password using letters
+and digits. Keep this file private. Exported variables override file values.
 
-No external paid service should be required to run the core demonstration.
+```bash
+uv sync --locked
+docker compose up -d --wait
+uv run pytest -q
+uv run ruff check .
+uv run ruff format --check .
+docker compose down
+```
+
+Compose and the Python helper `proptech_data_hub.config.postgres_config()`
+share `POSTGRES_HOST` and `POSTGRES_PORT`. For an existing installation, add
+these lines to `.env` and keep your credentials unchanged.
+
+```dotenv
+POSTGRES_HOST=127.0.0.1
+POSTGRES_PORT=5432
+```
+
+Keep the host on loopback to limit access to your machine. If port 5432 is
+busy, set `POSTGRES_PORT=5433` and rerun `docker compose up -d --wait`.
+PostgreSQL 17 and the health check still use port 5432 inside the container.
+The integration test connects
+and checks all four schemas. The bootstrap user is for local development.
+Schema separation alone does not enforce application permissions.
+
+The named volume retains data after shutdown. The image applies the credentials
+and runs `sql/001_schemas.sql` only when initializing an empty data directory.
+Changing `.env` later does not rotate the stored password. To recreate missing
+schemas on a running instance, replay the script with the original credentials.
+
+```bash
+docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/001_schemas.sql'
+```
 
 ## 8. Demonstration Scenario
 
