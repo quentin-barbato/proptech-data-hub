@@ -23,9 +23,24 @@ flowchart LR
 
 Only legacy applications accept business changes. The hub links source identifiers, chooses attribute values and records why. The target holds a lightweight application view. Reading it for reconciliation never changes the hub's master data.
 
-For example, a billing address correction starts in rental. The next sync reevaluates the owner's address. If selected, the correction reaches the target on the next migration run. A mismatch in the target becomes a report entry, never a competing address.
+## Mapping by business meaning
+
+The source adapters interpret columns in the context of their source table.
+[Decision 002](decisions/002-address-roles.md) separates invoice delivery from
+declared residence. Both sources call the street field `address`. Carry the
+corresponding city and postal code with each street through standardization.
+Only compare candidates for the same golden attribute during selection.
+
+A correction in Rental changes the billing address alone. The residence from
+Transaction keeps its own lineage. Reconciliation checks both roles separately
+so swapping the two values is detectable even when row counts agree.
 
 ## Acceptance checks
+
+- For Alex Martin, preserve Paris as the billing city and Lyon as the residence
+  city. Verify that a missing billing address stays empty when a residence exists.
+  At the dataset stage, check the raw inputs. Verify golden values and lineage
+  once consolidation is implemented.
 
 - Use about 30 synthetic owners for inspectable examples and an optional 10,000-record dataset for batch processing.
 - Run a batch twice without creating duplicate owners. A failed transaction must leave no checkpoint ahead of committed data.
