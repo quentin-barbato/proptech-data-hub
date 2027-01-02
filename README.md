@@ -199,7 +199,7 @@ This example illustrates the intended behavior rather than an executed pipeline 
 - Git
 - Docker with Compose v2
 - uv and Python 3.11 or later
-- Free TCP port 5432 on localhost
+- A free local TCP port (5432 by default)
 
 ### Clone the Repository
 
@@ -228,7 +228,19 @@ uv run ruff format --check .
 docker compose down
 ```
 
-PostgreSQL 17 listens on `127.0.0.1:5432`. The integration test connects
+Compose and the Python helper `proptech_data_hub.config.postgres_config()`
+share `POSTGRES_HOST` and `POSTGRES_PORT`. For an existing installation, add
+these lines to `.env` and keep your credentials unchanged.
+
+```dotenv
+POSTGRES_HOST=127.0.0.1
+POSTGRES_PORT=5432
+```
+
+Keep the host on loopback to limit access to your machine. If port 5432 is
+busy, set `POSTGRES_PORT=5433` and rerun `docker compose up -d --wait`.
+PostgreSQL 17 and the health check still use port 5432 inside the container.
+The integration test connects
 and checks all four schemas. The bootstrap user is for local development.
 Schema separation alone does not enforce application permissions.
 
