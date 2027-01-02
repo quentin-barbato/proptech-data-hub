@@ -274,8 +274,10 @@ docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" 
 
 ### Load the synthetic owners
 
-With PostgreSQL running, load the [30-owner demo](docs/synthetic-datasets.md).
-The command creates the two legacy tables on existing volumes too.
+Run the [30-owner demo](docs/synthetic-datasets.md) from a repository checkout
+with `uv sync --locked`. The loader reads the versioned [Rental](data/synthetic/rental_owners.csv)
+and [Transaction](data/synthetic/transaction_owners.csv) files and applies
+[the table definitions](sql/002_legacy_tables.sql) on existing volumes too.
 
 ```bash
 docker compose up -d --wait
@@ -326,7 +328,12 @@ proptech-data-hub/
 ├── Makefile
 ├── .env.example
 ├── .gitignore
-├── src/
+├── src/proptech_data_hub/
+│   ├── config.py
+│   ├── seed.py
+│   ├── seeding/
+│   │   ├── generator.py
+│   │   └── loader.py
 │   ├── ingestion/
 │   ├── mdm/
 │   ├── migration/
@@ -334,9 +341,14 @@ proptech-data-hub/
 ├── config/
 │   └── survivorship.yml
 ├── sql/
-├── data/
+│   ├── 001_schemas.sql
+│   └── 002_legacy_tables.sql
+├── data/synthetic/
+│   ├── rental_owners.csv
+│   └── transaction_owners.csv
 ├── demo/
 ├── tests/
+│   └── fixtures/owner_reference.csv
 ├── docs/
 │   ├── architecture.md
 │   ├── data-model.md

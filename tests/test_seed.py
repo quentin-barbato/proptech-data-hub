@@ -1,4 +1,5 @@
 import csv
+from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -9,6 +10,8 @@ from psycopg.rows import dict_row
 
 from proptech_data_hub.config import postgres_config
 from proptech_data_hub.seed import load
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
@@ -22,7 +25,7 @@ def database():
         try:
             config["dbname"] = name
             with psycopg.connect(**config) as connection:
-                script = Path(__file__).parents[1] / "sql" / "001_schemas.sql"
+                script = ROOT / "sql" / "001_schemas.sql"
                 connection.execute(script.read_text())
                 yield connection
         finally:
@@ -39,13 +42,31 @@ def snapshot(connection):
         )
 
 
+def assert_matches_csv(rows, filename, key):
+    source = ROOT / "data" / "synthetic" / filename
+    with source.open(encoding="utf-8", newline="") as stream:
+        expected = list(csv.DictReader(stream))
+    assert len(expected) == len(rows)
+    assert {row[key] for row in expected} == rows.keys()
+    for row in expected:
+        assert rows[row[key]] == {
+            field: datetime.fromisoformat(value)
+            if field.endswith("_at") and value
+            else value or None
+            for field, value in row.items()
+        }
+
+
 def test_owner_reference_and_address_roles(database):
     load(database)
     with psycopg.connect(
         **(postgres_config() | {"dbname": database.info.dbname})
     ) as reader:
         rental, sales = snapshot(reader)
-    with Path(__file__).with_name("owner_reference.csv").open() as fixture:
+    assert_matches_csv(rental, "rental_owners.csv", "owner_id")
+    assert_matches_csv(sales, "transaction_owners.csv", "contact_id")
+    reference = ROOT / "tests" / "fixtures" / "owner_reference.csv"
+    with reference.open(encoding="utf-8", newline="") as fixture:
         owners = list(csv.DictReader(fixture))
     assert len(owners) == 30
     assert len(rental) == len(sales) == 25
@@ -104,7 +125,7 @@ def test_replay_preserves_edits_and_large_mode_extends_demo(database):
 
 
 def test_second_source_failure_rolls_back_then_retry_reproduces_data(database):
-    load(database)
+    load(database, large=True)
     expected = snapshot(database)
     with database.transaction():
         database.execute("TRUNCATE legacy_rental.owners, legacy_transaction.owners")
@@ -112,11 +133,11 @@ def test_second_source_failure_rolls_back_then_retry_reproduces_data(database):
             "ALTER TABLE legacy_transaction.owners ADD CONSTRAINT reject_seed CHECK (false)"
         )
     with pytest.raises(psycopg.errors.CheckViolation):
-        load(database)
+        load(database, large=True)
     assert snapshot(database) == ({}, {})
     with database.transaction():
         database.execute(
             "ALTER TABLE legacy_transaction.owners DROP CONSTRAINT reject_seed"
         )
-    load(database)
+    load(database, large=True)
     assert snapshot(database) == expected

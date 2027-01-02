@@ -15,7 +15,21 @@ The small fixture represents 30 fictional people. Five appear only in Rental, fi
 
 Both tables accept incomplete and malformed contact details so later quality
 checks can inspect the original data. Timestamps use PostgreSQL `timestamptz`.
-The [source loader](../src/proptech_data_hub/seed.py) creates these tables.
+The [loader](../src/proptech_data_hub/seeding/loader.py) applies the
+[table definitions](../sql/002_legacy_tables.sql) inside the load transaction.
+
+## Editing and replay
+
+The [Rental CSV](../data/synthetic/rental_owners.csv) and
+[Transaction CSV](../data/synthetic/transaction_owners.csv) contain 25 rows
+each. Keep the headers, UTF-8 encoding and ISO 8601 timestamps with UTC offsets.
+Empty fields represent SQL nulls. Treat postal codes and phone numbers as text.
+Use a fresh test database to check changes to existing rows. A replay skips
+existing keys to preserve edits made in the legacy applications.
+
+The [generator](../src/proptech_data_hub/seeding/generator.py) supplies 4,975
+extra rows per application on demand with `--large`. Both modes use the same
+50 example rows. Only the small datasets are versioned.
 
 ## Small fixture
 
@@ -32,7 +46,7 @@ Each person counts once under a primary scenario. The comparison covers attribut
 | Shared, ambiguous identity | 3 | 3 | 3 |
 | **Total** | **30** | **25** | **25** |
 
-The [test reference](../tests/owner_reference.csv) links source keys for verification.
+The [test reference](../tests/fixtures/owner_reference.csv) links source keys for verification.
 The matching process must never read that reference. Three people share the name
 Camille Robin and lack contact details. All three require review.
 
