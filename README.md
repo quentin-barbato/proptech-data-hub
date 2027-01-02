@@ -21,6 +21,7 @@ As these applications converge toward a common platform, several challenges aris
 - Duplicate and inconsistent business entities.
 - Fragmented sources of truth.
 - Conflicting information across applications.
+- Identical field names with different meanings, such as a billing address and a home address.
 - Limited data quality and traceability.
 - Complex migrations without business disruption.
 - Synchronization between legacy and modern systems.
@@ -32,6 +33,7 @@ This project explores a pragmatic approach to addressing these challenges throug
 The project aims to demonstrate:
 
 - Reliable incremental data synchronization.
+- Mapping each field by source and business purpose before comparing values.
 - Master Data Management (MDM).
 - Entity resolution and deterministic matching.
 - Golden record construction.
@@ -135,6 +137,21 @@ The MDM layer consolidates property owner records across source systems through:
 
 Ambiguous matches must not be automatically merged.
 
+### Same field name, different meanings
+
+Both applications store an owner's `address`. Rental uses it to send invoices.
+Transaction records where the owner says they live. An owner may receive
+invoices at an accountant's office while living elsewhere.
+
+| Source fields in `owners` | Planned golden attribute |
+|---|---|
+| `legacy_rental` · `address`, `billing_city`, `postal_code` | `billing_address` |
+| `legacy_transaction` · `address`, `city`, `zip_code` | `residence_address` |
+
+Keep both addresses. A missing billing address stays missing even when a
+residence is available. The [synthetic examples](docs/synthetic-datasets.md)
+cover both cases.
+
 ### Attribute-Level Authority
 
 Different source systems may be authoritative for different attributes.
@@ -185,10 +202,12 @@ Two fictional applications may contain different information about the same prop
 | Source ID | R-1042 | T-2087 | HUB-0001 |
 | Name | Alex Martin | ALEX MARTIN | Alex Martin |
 | Email | alex@example.com | alex@example.com | alex@example.com |
-| Billing city | Paris | Lyon | Paris |
+| `address` with postal code and city | 12 rue des Lilas, 75012 Paris | 8 rue des Pins, 69003 Lyon | Billing in Paris and residence in Lyon |
 | Commercial preference | Unknown | Email | Email |
 
-Each selected attribute should retain its provenance and the business rule used to resolve the conflict.
+Alex's phone numbers disagree, so selecting one will require a rule.
+Both addresses remain useful. Each golden attribute should retain its
+source key, source fields and the reason for its selection.
 
 This example illustrates the intended behavior rather than an executed pipeline result.
 
@@ -253,11 +272,41 @@ schemas on a running instance, replay the script with the original credentials.
 docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/001_schemas.sql'
 ```
 
+### Load the synthetic owners
+
+Run the [30-owner demo](docs/synthetic-datasets.md) from a repository checkout
+with `uv sync --locked`. The loader reads the versioned [Rental](data/synthetic/rental_owners.csv)
+and [Transaction](data/synthetic/transaction_owners.csv) files and applies
+[the table definitions](sql/002_legacy_tables.sql) on existing volumes too.
+
+```bash
+docker compose up -d --wait
+uv run python -m proptech_data_hub.seed
+```
+
+Inspect the two address roles with these queries in a PostgreSQL client.
+
+```sql
+SELECT owner_id, address, billing_city, postal_code
+FROM legacy_rental.owners WHERE owner_id IN ('R-1042', 'R-1046');
+
+SELECT contact_id, address, city, zip_code
+FROM legacy_transaction.owners WHERE contact_id IN ('T-2087', 'T-2091');
+```
+
+Use `uv run python -m proptech_data_hub.seed --large` to extend the demo to
+5,000 rows per source on a clean installation. Both modes insert missing keys
+and preserve existing rows. Rerunning the small demo leaves extra rows intact.
+The loader writes to the two legacy schemas in one transaction.
+
+The seed tests use temporary databases on the same PostgreSQL instance.
+They require a local role with `CREATEDB` and remove their databases after use.
+
 ## 8. Demonstration Scenario
 
 The interactive demonstration is intended to cover the following five-minute workflow:
 
-1. Explore two heterogeneous legacy systems.
+1. Compare the two meanings of `owners.address` in the legacy systems.
 2. Identify duplicate and conflicting property owner records.
 3. Trigger incremental synchronization.
 4. Inspect consolidated golden records.
@@ -268,7 +317,12 @@ The interactive demonstration is intended to cover the following five-minute wor
 
 The demonstration prioritizes business understanding over visual complexity.
 
-## 9. Planned Repository Structure
+## 9. Repository Structure
+
+### Current implementation
+
+The main files below support local setup, [synthetic data loading](docs/architecture.md#synthetic-data-loading)
+and PostgreSQL integration tests.
 
 ```text
 proptech-data-hub/
@@ -276,32 +330,47 @@ proptech-data-hub/
 ├── AGENTS.md
 ├── docker-compose.yml
 ├── pyproject.toml
-├── Makefile
+├── uv.lock
 ├── .env.example
 ├── .gitignore
-├── src/
-│   ├── ingestion/
-│   ├── mdm/
-│   ├── migration/
-│   └── quality/
-├── config/
-│   └── survivorship.yml
+├── src/proptech_data_hub/
+│   ├── config.py
+│   ├── seed.py
+│   └── seeding/
+│       ├── generator.py
+│       └── loader.py
 ├── sql/
-├── data/
+│   ├── 001_schemas.sql
+│   └── 002_legacy_tables.sql
+├── data/synthetic/
+│   ├── rental_owners.csv
+│   └── transaction_owners.csv
 ├── demo/
 ├── tests/
+│   ├── test_config.py
+│   ├── test_postgres.py
+│   ├── test_seed.py
+│   └── fixtures/owner_reference.csv
 ├── docs/
 │   ├── architecture.md
-│   ├── data-model.md
-│   ├── decisions/
-│   └── production-roadmap.md
+│   ├── synthetic-datasets.md
+│   └── decisions/
 └── .github/
-    ├── workflows/
-    │   └── ci.yml
     └── pull_request_template.md
 ```
 
-The structure may evolve based on implementation needs.
+### Planned additions
+
+These paths are proposals for later milestones.
+
+| Purpose | Proposed paths |
+|---|---|
+| Ingestion and data quality | `src/proptech_data_hub/ingestion/`, `src/proptech_data_hub/quality/` |
+| Owner consolidation and attribute selection | `src/proptech_data_hub/mdm/`, `config/survivorship.yml` |
+| Migration and reconciliation | `src/proptech_data_hub/migration/` |
+| Interactive demonstration | `demo/` |
+| Automation | `Makefile`, `.github/workflows/ci.yml` |
+| Design documentation | `docs/data-model.md`, `docs/production-roadmap.md` |
 
 ## 10. Testing and Continuous Integration
 
@@ -370,8 +439,8 @@ Technical decisions should be documented together with their rationale, alternat
 
 ## 13. Implementation Roadmap
 
-- [ ] Project foundation and local environment
-- [ ] Synthetic legacy datasets
+- [x] Project foundation and local environment
+- [x] Synthetic legacy datasets
 - [ ] Incremental synchronization
 - [ ] Data standardization and quality controls
 - [ ] Entity matching and cross-referencing

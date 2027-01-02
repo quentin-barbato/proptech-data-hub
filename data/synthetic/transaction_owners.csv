@@ -1,0 +1,26 @@
+contact_id,full_name,email_address,mobile_number,address,city,zip_code,contact_preference,email_verified_at,phone_verified_at,modified_at
+T-2001,Lina Vidal,owner6@example.com,06 39 98 00 06,6 rue des Nuages,Paris,75012,Email,2025-01-02T00:06:00+00:00,2025-01-02T00:06:00+00:00,2025-01-02T00:06:00+00:00
+T-2002,Lola Roy,owner7@example.com,06 39 98 00 07,7 rue des Nuages,Paris,75012,Email,2025-01-02T00:07:00+00:00,2025-01-02T00:07:00+00:00,2025-01-02T00:07:00+00:00
+T-2003,Paul Perrin,owner8@example.com,06 39 98 00 08,8 rue des Nuages,Paris,75012,Email,2025-01-02T00:08:00+00:00,2025-01-02T00:08:00+00:00,2025-01-02T00:08:00+00:00
+T-2004,Tom Durand,owner9@example.com,06 39 98 00 09,9 rue des Nuages,Paris,75012,Email,2025-01-02T00:09:00+00:00,2025-01-02T00:09:00+00:00,2025-01-02T00:09:00+00:00
+T-2005,Lea Caron,owner10@example.com,06 39 98 00 10,10 rue des Nuages,Paris,75012,Email,2025-01-02T00:10:00+00:00,2025-01-02T00:10:00+00:00,2025-01-02T00:10:00+00:00
+T-2077,Hugo Brun,owner11@example.com,06 39 98 00 11,11 rue des Nuages,Paris,75012,Email,2025-01-02T00:11:00+00:00,2025-01-02T00:11:00+00:00,2025-01-02T00:11:00+00:00
+T-2078,Sara Rolland,owner12@example.com,06 39 98 00 12,12 rue des Nuages,Paris,75012,Email,2025-01-02T00:12:00+00:00,2025-01-02T00:12:00+00:00,2025-01-02T00:12:00+00:00
+T-2079,Iris Duval,owner13@example.com,06 39 98 00 13,13 rue des Nuages,Paris,75012,Email,2025-01-02T00:13:00+00:00,2025-01-02T00:13:00+00:00,2025-01-02T00:13:00+00:00
+T-2080,Eli Millet,owner14@example.com,06 39 98 00 14,14 rue des Nuages,Paris,75012,Email,2025-01-02T00:14:00+00:00,2025-01-02T00:14:00+00:00,2025-01-02T00:14:00+00:00
+T-2081,Jean Morel,owner15@example.com,06 39 98 00 15,15 rue des Nuages,Paris,75012,Email,2025-01-02T00:15:00+00:00,2025-01-02T00:15:00+00:00,2025-01-02T00:15:00+00:00
+T-2082,Lise Roux,owner16@example.com,06 39 98 00 16,16 rue des Nuages,Paris,75012,Email,2025-01-02T00:16:00+00:00,2025-01-02T00:16:00+00:00,2025-01-02T00:16:00+00:00
+T-2083,ALIX NOEL,owner17@example.com,+33639980017,17 rue des Nuages,Paris,75012,Email,2025-01-02T00:17:00+00:00,2025-01-02T00:17:00+00:00,2025-01-02T00:17:00+00:00
+T-2084,RITA LEROY,owner18@example.com,+33639980018,18 rue des Nuages,Paris,75012,Email,2025-01-02T00:18:00+00:00,2025-01-02T00:18:00+00:00,2025-01-02T00:18:00+00:00
+T-2085,MARC LUCAS,owner19@example.com,+33639980019,19 rue des Nuages,Paris,75012,Email,2025-01-02T00:19:00+00:00,2025-01-02T00:19:00+00:00,2025-01-02T00:19:00+00:00
+T-2086,ANNE SIMON,owner20@example.com,+33639980020,20 rue des Nuages,Paris,75012,Email,2025-01-02T00:20:00+00:00,2025-01-02T00:20:00+00:00,2025-01-02T00:20:00+00:00
+T-2087,ALEX MARTIN,alex@example.com,06 39 98 99 21,8 rue des Pins,Lyon,69003,Email,2025-01-02T00:21:00+00:00,2025-01-02T00:21:00+00:00,2025-01-02T00:21:00+00:00
+T-2088,Oscar Guy,owner22@example.com,06 39 98 99 22,22 rue des Nuages,Paris,75012,Email,2025-01-02T00:22:00+00:00,2025-01-02T00:22:00+00:00,2025-01-02T00:22:00+00:00
+T-2089,Eva Robin,owner23@example.com,06 39 98 99 23,23 rue des Nuages,Paris,75012,Email,2025-01-02T00:23:00+00:00,2025-01-02T00:23:00+00:00,2025-01-02T00:23:00+00:00
+T-2090,Elise Renaud,owner24@example.com,06 39 98 99 24,24 rue des Nuages,Paris,75012,Email,2025-01-02T00:24:00+00:00,2025-01-02T00:24:00+00:00,2025-01-02T00:24:00+00:00
+T-2091,Jules Morin,owner25@example.com,06 39 98 00 25,25 rue des Nuages,Paris,75012,Email,2025-01-02T00:25:00+00:00,2025-01-02T00:25:00+00:00,2025-01-02T00:25:00+00:00
+T-2092,Leon Vincent,owner26@example.com,06 39 98 00 26,26 rue des Nuages,Paris,75012,Email,2025-01-02T00:26:00+00:00,2025-01-02T00:26:00+00:00,2025-01-02T00:26:00+00:00
+T-2093,Rose Marchand,owner27@example.com,invalid,27 rue des Nuages,Paris,75012,Email,2025-01-02T00:27:00+00:00,,2025-01-02T00:27:00+00:00
+T-2094,Camille Robin,,,,,,,,,2025-01-02T00:28:00+00:00
+T-2095,Camille Robin,,,,,,,,,2025-01-02T00:29:00+00:00
+T-2096,Camille Robin,,,,,,,,,2025-01-02T00:30:00+00:00
